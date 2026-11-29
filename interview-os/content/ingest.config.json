@@ -1,0 +1,6 @@
+{
+  "$comment": "Sources compiled into src/content/revision-master.json by `npm run ingest`. First source = your revision document (wins on id clashes). Paths are relative to this folder.",
+  "sources": ["source.docx", "starter-pack.md"],
+  "overrides": "topic-overrides.json",
+  "output": "../src/content/revision-master.json"
+}

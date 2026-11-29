@@ -1,0 +1,9 @@
+{
+  "$comment": "Metadata for topics in your revision document, keyed by topic id or title. Your document's own 'id: … | category: …' lines win over this file. Unknown topics fall back to inferred category, importance 3, difficulty Medium.",
+  "hashmap-internals": { "category": "Java", "importance": 5, "difficulty": "Advanced", "interviewCritical": true, "relatedTopics": ["concurrenthashmap-and-java-concurrency", "string-and-immutability"] },
+  "concurrenthashmap-and-java-concurrency": { "category": "Concurrency", "importance": 5, "difficulty": "Advanced", "interviewCritical": true, "relatedTopics": ["hashmap-internals", "advanced-multithreading"] },
+  "string-and-immutability": { "category": "Java", "importance": 4, "difficulty": "Medium", "relatedTopics": ["hashmap-internals"] },
+  "java-exception-handling": { "category": "Java", "importance": 4, "difficulty": "Medium", "relatedTopics": ["microservices-saga"] },
+  "jvm-internals": { "category": "JVM", "importance": 5, "difficulty": "Advanced", "interviewCritical": true, "relatedTopics": ["jvm-gc", "advanced-multithreading"] },
+  "advanced-multithreading": { "category": "Concurrency", "importance": 5, "difficulty": "Advanced", "interviewCritical": true, "parent": "concurrenthashmap-and-java-concurrency", "relatedTopics": ["concurrenthashmap-and-java-concurrency", "jvm-internals"] }
+}

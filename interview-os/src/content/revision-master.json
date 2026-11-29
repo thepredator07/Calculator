@@ -1,0 +1,1732 @@
+{
+  "meta": {
+    "version": "v1.0",
+    "updatedAt": "2026-11-29",
+    "changelog": "New: HashMap Internals, ConcurrentHashMap & Java Concurrency, String & Immutability, Java Exception Handling, JVM Internals, Advanced Multithreading, Garbage Collection, Kafka Fundamentals, Microservices & Sagas, Database Transactions, Caching & Redis, System Design: Notification System, Observability & Latency Debugging"
+  },
+  "categories": [],
+  "topics": [
+    {
+      "category": "Java",
+      "importance": 5,
+      "difficulty": "Advanced",
+      "interviewCritical": true,
+      "relatedTopics": [
+        "concurrenthashmap-and-java-concurrency",
+        "string-and-immutability"
+      ],
+      "title": "HashMap Internals",
+      "flowcharts": [
+        {
+          "id": "hashmap-internals:flow:mental-model",
+          "title": "Mental Model",
+          "steps": [
+            "key",
+            "hashCode()",
+            "hash spreading",
+            "bucket index",
+            "Node"
+          ],
+          "description": "Generated from an arrow chain in your notes."
+        },
+        {
+          "id": "hashmap-internals:flow:get-flow",
+          "title": "get() Flow",
+          "steps": [
+            "key",
+            "hashCode()",
+            "bucket",
+            "compare hash",
+            "equals()",
+            "return value"
+          ],
+          "description": "Generated from an arrow chain in your notes."
+        },
+        {
+          "id": "hashmap-internals:flow:interview-follow-up-ladder",
+          "title": "Interview Follow-up Ladder",
+          "steps": [
+            "How HashMap works?",
+            "What is collision?",
+            "How is collision handled?",
+            "When does treeification happen?",
+            "Why a tree?",
+            "How is bucket index calculated?",
+            "Why power of 2?",
+            "What is load factor?",
+            "Why 0.75?",
+            "equals vs hashCode?",
+            "What if hashCode isn't overridden?",
+            "HashMap vs ConcurrentHashMap?"
+          ],
+          "description": "The order interviewers usually escalate. Can you answer each step?"
+        }
+      ],
+      "overview": "HashMap = array of buckets + nodes + collision handling\n\nFlow: key → hashCode() → hash spreading → bucket index → Node",
+      "traps": [
+        "Do NOT simply say 'HashMap is O(1).' Say: 'Average-case insertion and lookup are O(1) with a good hash distribution. Heavy collisions can degrade performance, while treeification improves heavily-collided buckets toward O(log n).'"
+      ],
+      "quickRevision": [
+        "Structure: array + buckets + nodes",
+        "Lookup: hash → bucket → equals",
+        "Collision: multiple keys → same bucket",
+        "Optimization: linked structure → red-black tree",
+        "Complexity: average O(1); treeified bucket ≈ O(log n)",
+        "Resize: capacity × load factor",
+        "Contract: equals true → same hashCode",
+        "Concurrency: HashMap is not thread-safe; ConcurrentHashMap is designed for concurrent access"
+      ],
+      "questions": [
+        {
+          "id": "hashmap-internals:q:how-hashmap-works",
+          "type": "conceptual",
+          "prompt": "How HashMap works?",
+          "tags": [
+            "follow-up ladder"
+          ]
+        },
+        {
+          "id": "hashmap-internals:q:what-is-collision",
+          "type": "conceptual",
+          "prompt": "What is collision?",
+          "tags": [
+            "follow-up ladder"
+          ]
+        },
+        {
+          "id": "hashmap-internals:q:how-is-collision-handled",
+          "type": "conceptual",
+          "prompt": "How is collision handled?",
+          "tags": [
+            "follow-up ladder"
+          ]
+        },
+        {
+          "id": "hashmap-internals:q:when-does-treeification-happen",
+          "type": "conceptual",
+          "prompt": "When does treeification happen?",
+          "tags": [
+            "follow-up ladder"
+          ]
+        },
+        {
+          "id": "hashmap-internals:q:why-a-tree",
+          "type": "deep-dive",
+          "prompt": "Why a tree?",
+          "tags": [
+            "follow-up ladder"
+          ]
+        },
+        {
+          "id": "hashmap-internals:q:how-is-bucket-index-calculated",
+          "type": "conceptual",
+          "prompt": "How is bucket index calculated?",
+          "tags": [
+            "follow-up ladder"
+          ]
+        },
+        {
+          "id": "hashmap-internals:q:why-power-of-2",
+          "type": "deep-dive",
+          "prompt": "Why power of 2?",
+          "tags": [
+            "follow-up ladder"
+          ]
+        },
+        {
+          "id": "hashmap-internals:q:what-is-load-factor",
+          "type": "conceptual",
+          "prompt": "What is load factor?",
+          "tags": [
+            "follow-up ladder"
+          ]
+        },
+        {
+          "id": "hashmap-internals:q:why-0-75",
+          "type": "deep-dive",
+          "prompt": "Why 0.75?",
+          "tags": [
+            "follow-up ladder"
+          ]
+        },
+        {
+          "id": "hashmap-internals:q:equals-vs-hashcode",
+          "type": "conceptual",
+          "prompt": "equals vs hashCode?",
+          "tags": [
+            "follow-up ladder"
+          ]
+        },
+        {
+          "id": "hashmap-internals:q:what-if-hashcode-isn-t-overridden",
+          "type": "conceptual",
+          "prompt": "What if hashCode isn't overridden?",
+          "tags": [
+            "follow-up ladder"
+          ]
+        },
+        {
+          "id": "hashmap-internals:q:hashmap-vs-concurrenthashmap",
+          "type": "conceptual",
+          "prompt": "HashMap vs ConcurrentHashMap?",
+          "tags": [
+            "follow-up ladder"
+          ]
+        },
+        {
+          "id": "hashmap-internals:q:you-are-working-on-a-spring-boot-microservice-a-hashmap-is-acces",
+          "type": "production",
+          "prompt": "You are working on a Spring Boot microservice. A HashMap is accessed by multiple threads. What problems can occur, and how would you solve them?"
+        }
+      ],
+      "interviewAnswers": {
+        "s30": "HashMap stores key-value pairs using an internal array of buckets. When we insert a key, Java calculates its hash and uses it to determine the bucket index. If multiple keys map to the same bucket, that's a collision; it is handled using linked nodes, and heavily-collided buckets can be converted into a red-black tree in modern Java. During lookup, the hash locates the bucket and equals() identifies the exact key. HashMap gives average O(1) lookup and insertion with a good hash distribution, and it resizes when entries cross capacity multiplied by the load factor, 0.75 by default.",
+        "s15": "HashMap stores key-value pairs using an internal array of buckets. When we insert a key, Java calculates its hash and uses it to determine the bucket index. Collisions are handled using linked nodes, and heavily-collided buckets can be converted into a red-black tree in modern Java."
+      },
+      "mainPoints": [
+        "Bucket Index — Modern HashMap implementations generally maintain a power-of-two table size.",
+        "Collision Handling — A collision occurs when multiple keys map to the same bucket.",
+        "Why Red-Black Tree? — A long linked structure can degrade lookup toward O(n).",
+        "get() Flow — key → hashCode() → bucket → compare hash → equals() → return value",
+        "equals() / hashCode() Contract — If two objects are equal according to equals(), they MUST have the same hashCode().",
+        "Resizing & Load Factor — HashMap resizes when size exceeds capacity × load factor.",
+        "HashMap vs ConcurrentHashMap — HashMap is not thread-safe."
+      ],
+      "keywords": [
+        {
+          "term": "Bucket Index",
+          "definition": "Modern HashMap implementations generally maintain a power-of-two table size."
+        },
+        {
+          "term": "Collision Handling",
+          "definition": "A collision occurs when multiple keys map to the same bucket."
+        },
+        {
+          "term": "Red-Black Tree",
+          "definition": "A long linked structure can degrade lookup toward O(n)."
+        },
+        {
+          "term": "get() Flow",
+          "definition": "key → hashCode() → bucket → compare hash → equals() → return value"
+        },
+        {
+          "term": "equals() / hashCode() Contract",
+          "definition": "If two objects are equal according to equals(), they MUST have the same hashCode()."
+        },
+        {
+          "term": "Resizing & Load Factor",
+          "definition": "HashMap resizes when size exceeds capacity × load factor."
+        },
+        {
+          "term": "HashMap vs ConcurrentHashMap",
+          "definition": "HashMap is not thread-safe."
+        }
+      ],
+      "extra": {
+        "sections": {
+          "Bucket Index": "Modern HashMap implementations generally maintain a power-of-two table size. The bucket index is conceptually calculated as (n - 1) & hash. This makes index calculation efficient and works well with power-of-two capacities.",
+          "Collision Handling": "A collision occurs when multiple keys map to the same bucket. HashMap stores multiple entries in that bucket. With heavy collisions, a bucket can be treeified into a red-black tree.\n\nImportant thresholds commonly discussed in Java 8+: TREEIFY_THRESHOLD = 8, UNTREEIFY_THRESHOLD = 6, MIN_TREEIFY_CAPACITY = 64.\n\nDo NOT say: 'After 8 entries it always becomes a tree.' The table capacity is also considered; resizing may happen instead.",
+          "Why Red-Black Tree?": "A long linked structure can degrade lookup toward O(n). A balanced tree provides approximately O(log n) lookup within a heavily-collided bucket.",
+          "get() Flow": "key → hashCode() → bucket → compare hash → equals() → return value\n\nRemember: hashCode helps locate the candidate bucket; equals identifies the exact key.",
+          "equals() / hashCode() Contract": "If two objects are equal according to equals(), they MUST have the same hashCode(). The reverse is not required: equal hash codes do not imply equals().\n\nIf equals() is overridden without hashCode(), logically equal objects can end up in different buckets, causing HashMap lookups to fail.",
+          "Resizing & Load Factor": "HashMap resizes when size exceeds capacity × load factor. The default load factor is 0.75. Example: capacity 16 → threshold 12. Resizing trades memory for fewer collisions and better lookup performance.\n\nGood interview articulation: 'The load factor is a trade-off between memory usage and lookup performance. A lower value means more buckets and fewer collisions but more memory; a higher value saves memory but can increase collisions.'",
+          "HashMap vs ConcurrentHashMap": "HashMap is not thread-safe. ConcurrentHashMap is designed for concurrent access without locking the entire map for normal operations, using techniques such as fine-grained synchronization and CAS where appropriate.\n\nConcurrentHashMap does NOT allow null keys or null values."
+        }
+      },
+      "provenance": {
+        "mainPoints": "derived",
+        "keywords": "derived"
+      },
+      "id": "hashmap-internals",
+      "defaultProvenance": "source"
+    },
+    {
+      "category": "Concurrency",
+      "importance": 5,
+      "difficulty": "Advanced",
+      "interviewCritical": true,
+      "relatedTopics": [
+        "hashmap-internals",
+        "advanced-multithreading"
+      ],
+      "title": "ConcurrentHashMap & Java Concurrency",
+      "flowcharts": [
+        {
+          "id": "concurrenthashmap-and-java-concurrency:flow:cas-compare-and-swap",
+          "title": "CAS — Compare-And-Swap",
+          "steps": [
+            "Read",
+            "Calculate",
+            "Compare",
+            "Swap"
+          ],
+          "description": "Generated from an arrow chain in your notes."
+        },
+        {
+          "id": "concurrenthashmap-and-java-concurrency:flow:production-decision-framework",
+          "title": "Production Decision Framework",
+          "mermaid": "flowchart LR\n  q{\"Production Decision Framework\"}\n  a0[\"Only visibility of shared state\"]\n  b0([\"volatile may be appropriate\"])\n  q --> a0 --> b0\n  a1[\"One numeric counter/atomic variable\"]\n  b1([\"AtomicInteger\"])\n  q --> a1 --> b1\n  a2[\"Multiple operations/shared variables must stay consistent\"]\n  b2([\"synchronized or an appropriate lock\"])\n  q --> a2 --> b2\n  a3[\"Concurrent map access within one application instance\"]\n  b3([\"ConcurrentHashMap\"])\n  q --> a3 --> b3\n  a4[\"State must be shared across service instances\"]\n  b4([\"Redis/database rather than an in-memory map\"])\n  q --> a4 --> b4",
+          "description": "Decision framework from your notes."
+        }
+      ],
+      "overview": "HashMap is not thread-safe. The important issue is that compound operations such as read → modify → write can race.\n\nExample: map.put(\"A\", map.get(\"A\") + 1) is NOT atomic.",
+      "mainPoints": [
+        "Reads are optimized for concurrent access and generally don't require locking the whole map.",
+        "Empty buckets may be initialized using CAS; occupied bins may use synchronized coordination for updates.",
+        "ConcurrentHashMap does NOT allow null keys or values.",
+        "Reason: get() returning null should unambiguously mean the mapping is absent.",
+        "HashMap is not thread-safe. Concurrent modification can cause race conditions, lost updates, visibility problems and unsafe structural changes.",
+        "Collections.synchronizedMap() synchronizes access using a common lock, which can create contention.",
+        "ConcurrentHashMap is designed for concurrent access and uses CAS plus synchronized coordination at the bin/bucket level where required.",
+        "Modern Java 8+ ConcurrentHashMap does NOT use the old segment-based locking design.",
+        "CAS = Compare-And-Swap: update a value only if it still equals the expected value; otherwise the operation fails/retries.",
+        "ConcurrentHashMap is not completely lock-free; it combines CAS and synchronization.",
+        "Null keys/values are not allowed because get() returning null must unambiguously mean absence.",
+        "putIfAbsent() makes check-and-insert atomic.",
+        "computeIfAbsent() is useful for atomically creating a value when absent.",
+        "compute()/merge() are better choices for atomic read-modify-write operations such as counters.",
+        "count++ is not atomic because it is read + add + write.",
+        "volatile gives visibility and ordering guarantees, but does not make compound operations atomic.",
+        "AtomicInteger provides atomic numeric operations, commonly using CAS.",
+        "synchronized provides mutual exclusion and visibility and is appropriate when multiple operations/invariants must be protected together."
+      ],
+      "flashcards": [
+        {
+          "id": "concurrenthashmap-and-java-concurrency:fc:phrase-synchronized",
+          "front": "How do you phrase \"synchronized\" in an interview?",
+          "back": "I'd use synchronized when I need to protect a critical section or maintain an invariant across multiple operations/shared variables as one unit."
+        },
+        {
+          "id": "concurrenthashmap-and-java-concurrency:fc:phrase-volatile",
+          "front": "How do you phrase \"volatile\" in an interview?",
+          "back": "volatile is mainly about visibility and ordering, whereas synchronized provides mutual exclusion as well as visibility."
+        },
+        {
+          "id": "concurrenthashmap-and-java-concurrency:fc:phrase-cas-compare-and-swap",
+          "front": "How do you phrase \"CAS — Compare-And-Swap\" in an interview?",
+          "back": "CAS atomically updates a value only if it still matches the expected value. If another thread changed it, CAS fails and the operation can retry with the latest value."
+        }
+      ],
+      "questions": [
+        {
+          "id": "concurrenthashmap-and-java-concurrency:q:what-happens-if-multiple-threads-update-a-shared-hashmap",
+          "type": "deep-dive",
+          "prompt": "What happens if multiple threads update a shared HashMap?",
+          "answer": "Race conditions, lost updates, visibility problems and possible unsafe structural modification."
+        },
+        {
+          "id": "concurrenthashmap-and-java-concurrency:q:hashmap-vs-synchronizedmap-vs-concurrenthashmap",
+          "type": "conceptual",
+          "prompt": "HashMap vs synchronizedMap vs ConcurrentHashMap?",
+          "answer": "No thread safety vs common-lock synchronization vs concurrency-oriented coordination."
+        },
+        {
+          "id": "concurrenthashmap-and-java-concurrency:q:explain-cas",
+          "type": "conceptual",
+          "prompt": "Explain CAS.",
+          "answer": "Atomically update only if the current value still matches the expected value; otherwise retry/fail."
+        },
+        {
+          "id": "concurrenthashmap-and-java-concurrency:q:why-doesn-t-concurrenthashmap-allow-null",
+          "type": "deep-dive",
+          "prompt": "Why doesn't ConcurrentHashMap allow null?",
+          "answer": "get() returning null must clearly mean the key is absent."
+        },
+        {
+          "id": "concurrenthashmap-and-java-concurrency:q:is-get-put-atomic-in-concurrenthashmap",
+          "type": "conceptual",
+          "prompt": "Is get()+put() atomic in ConcurrentHashMap?",
+          "answer": "No. Use compute(), merge(), putIfAbsent(), etc., depending on the operation."
+        },
+        {
+          "id": "concurrenthashmap-and-java-concurrency:q:why-is-volatile-insufficient-for-count",
+          "type": "deep-dive",
+          "prompt": "Why is volatile insufficient for count++?",
+          "answer": "Visibility is provided, but the read-modify-write sequence is not atomic."
+        }
+      ],
+      "keywords": [
+        "Thread safety",
+        "Concurrent access",
+        "Race condition",
+        "Lost update",
+        "Read-modify-write",
+        "Atomicity",
+        "Visibility",
+        "Ordering",
+        "Mutual exclusion",
+        "Contention",
+        "CAS — Compare-And-Swap",
+        "Bin-level coordination",
+        "computeIfAbsent",
+        "compute",
+        "merge",
+        "putIfAbsent",
+        "AtomicInteger",
+        "Java Memory Model"
+      ],
+      "traps": [
+        "“ConcurrentHashMap is lock-free.” → Incorrect; it uses CAS and synchronization.",
+        "“ConcurrentHashMap uses segments.” → Outdated for modern Java 8+.",
+        "“ConcurrentHashMap makes get() + put() atomic.” → Incorrect.",
+        "“volatile makes count++ thread-safe.” → Incorrect.",
+        "“synchronized always uses one global lock.” → Oversimplified.",
+        "“AtomicInteger is always faster than synchronized.” → Too absolute.",
+        "Do not say ConcurrentHashMap uses segments in modern Java.",
+        "Do not say ConcurrentHashMap alone makes get()+put() atomic.",
+        "Do not say volatile makes count++ thread-safe.",
+        "Do not say synchronized always means one lock per operation; the actual monitor depends on what is synchronized.",
+        "Do not claim AtomicInteger is always faster than synchronized."
+      ],
+      "quickRevision": [
+        "HashMap → not thread-safe",
+        "ConcurrentHashMap → concurrent map access",
+        "Modern CHM → CAS + synchronized bin-level coordination",
+        "CHM → no null keys/values",
+        "get() + put() → not automatically atomic",
+        "compute/merge → atomic compound map updates",
+        "volatile → visibility + ordering, not compound-operation atomicity",
+        "AtomicInteger → atomic operations on a value",
+        "synchronized → mutual exclusion + visibility",
+        "CAS → compare expected value, swap if unchanged; otherwise retry"
+      ],
+      "interviewAnswers": {
+        "s60": "ConcurrentHashMap is a thread-safe map designed for concurrent access. Unlike synchronizing an entire HashMap, it provides higher concurrency using mechanisms such as CAS and synchronized coordination at the bin level where required. It supports atomic compound operations such as putIfAbsent and compute/merge. It doesn't allow null keys or values because a null result from get() needs to unambiguously represent an absent mapping.",
+        "s15": "Modern ConcurrentHashMap doesn't use the old segment-based locking approach. It uses CAS for some updates and synchronized coordination at the bucket/bin level when necessary, allowing much greater concurrency than locking the entire map.",
+        "s30": "ConcurrentHashMap is a thread-safe map designed for concurrent access. Unlike synchronizing an entire HashMap, it allows higher concurrency by using mechanisms such as CAS and synchronized coordination at the bucket/bin level when required. Reads can proceed concurrently, while updates are coordinated. It also provides atomic methods such as putIfAbsent and computeIfAbsent. It does not allow null keys or values."
+      },
+      "extra": {
+        "sections": {
+          "HashMap vs ConcurrentHashMap vs synchronizedMap": "- HashMap → not thread-safe.\n\n- Collections.synchronizedMap(...) → synchronized access, but a common lock can create contention.\n\n- ConcurrentHashMap → designed for concurrent access using modern Java CAS plus synchronized coordination at the bin/bucket level.\n\n- Do NOT use the old 'segments' explanation for modern Java 8+ ConcurrentHashMap.",
+          "Atomic Compound Operations": "Bad pattern: map.put(\"A\", map.get(\"A\") + 1)\n\nEven with ConcurrentHashMap, get() followed by put() is a compound operation and is not automatically atomic.\n\n- computeIfAbsent() → create a value when a key is absent.\n\n- compute() → calculate/update based on the current value.\n\n- merge() → combine an existing value with a new value; excellent for counters.\n\n- putIfAbsent() → atomic check-and-insert.\n\nStrong counter example: map.merge(\"A\", 1, Integer::sum);",
+          "Race Condition": "A race condition occurs when the result depends on the timing/interleaving of concurrent operations.\n\nExample: Thread 1 reads 5 → Thread 2 reads 5 → Thread 1 writes 6 → Thread 2 writes 6. Expected after two increments: 7. Actual: 6. This is a lost update.",
+          "synchronized": "- Provides mutual exclusion over a critical section.\n\n- Also provides visibility guarantees.\n\n- If all threads use the same lock for the whole read-modify-write operation, the result can be correct.\n\n- Main trade-off: contention because only one thread can execute the protected critical section at a time.\n\n- Do not say synchronized always means one global lock; the monitor depends on the object/block used.\n\nInterview phrase: “I'd use synchronized when I need to protect a critical section or maintain an invariant across multiple operations/shared variables as one unit.”",
+          "volatile": "- Main purpose: visibility between threads.\n\n- Also provides ordering guarantees under the Java Memory Model.\n\n- Does NOT provide mutual exclusion.\n\n- Does NOT make compound operations such as count++ atomic.\n\nInterview phrase: “volatile is mainly about visibility and ordering, whereas synchronized provides mutual exclusion as well as visibility.”",
+          "AtomicInteger": "- Useful for atomic operations on a numeric value.\n\n- incrementAndGet(), decrementAndGet(), compareAndSet(), etc.\n\n- Uses CAS-based atomic operations rather than a traditional synchronized lock for these operations.\n\n- Excellent for counters and simple atomic state transitions.\n\n- Do not claim AtomicInteger is always faster; high contention can cause repeated CAS failures/retries.",
+          "CAS — Compare-And-Swap": "Mental model: Read → Calculate → Compare → Swap.\n\n- Read the current value.\n\n- Calculate the desired new value.\n\n- Update only if the value is still what was originally observed.\n\n- If another thread changed it, CAS fails and the operation retries.\n\nInterview phrase: “CAS atomically updates a value only if it still matches the expected value. If another thread changed it, CAS fails and the operation can retry with the latest value.”",
+          "volatile vs AtomicInteger vs synchronized": "| Property | volatile | AtomicInteger | synchronized |\n| --- | --- | --- | --- |\n| Visibility | Yes | Yes | Yes |\n| Atomic increment | No | Yes | Yes |\n| Mutual exclusion | No | No | Yes |\n| Lock/monitor | No | No | Yes |\n| Best fit | Shared-state visibility | Counters/atomic updates | Critical sections |",
+          "Production Decision Framework": "- Only visibility of shared state → volatile may be appropriate.\n\n- One numeric counter/atomic variable → AtomicInteger.\n\n- Multiple operations/shared variables must stay consistent → synchronized or an appropriate lock.\n\n- Concurrent map access within one application instance → ConcurrentHashMap.\n\n- State must be shared across service instances → Redis/database rather than an in-memory map."
+        }
+      },
+      "tags": [],
+      "scenarios": [],
+      "examples": [],
+      "provenance": {},
+      "id": "concurrenthashmap-and-java-concurrency",
+      "defaultProvenance": "source"
+    },
+    {
+      "category": "Java",
+      "importance": 4,
+      "difficulty": "Medium",
+      "relatedTopics": [
+        "hashmap-internals"
+      ],
+      "title": "String & Immutability",
+      "flowcharts": [],
+      "mainPoints": [
+        "String is immutable: once a String object is created, its value cannot be changed.",
+        "Operations such as concatenation create another String rather than modifying the existing object.",
+        "String Pool allows string literals to share canonical String objects safely because Strings are immutable.",
+        "Security: immutable Strings are safer for values such as paths, URLs, class names and connection-related data because their contents cannot be changed after creation.",
+        "HashMap keys: stable content/hashCode makes String a reliable key.",
+        "Thread safety: immutable Strings can be safely shared between threads without synchronization for their state.",
+        "== compares references; equals() compares String content.",
+        "new String(\"hello\") creates a distinct String object even when the literal is pooled.",
+        "intern() returns the canonical pooled representation.",
+        "StringBuilder is mutable and generally preferred for repeated concatenation in a single-threaded context.",
+        "StringBuffer is synchronized and generally has more overhead.",
+        "Compile-time constant concatenation such as \"a\" + \"b\" may be optimized; do not claim every + operation always creates a new object."
+      ],
+      "questions": [
+        {
+          "id": "string-and-immutability:q:why-is-string-immutable",
+          "type": "deep-dive",
+          "prompt": "Why is String immutable?",
+          "answer": "Security, safe String Pool sharing, stable hashCode for collections, and safe sharing across threads."
+        },
+        {
+          "id": "string-and-immutability:q:vs-equals",
+          "type": "conceptual",
+          "prompt": "== vs equals()?",
+          "answer": "== compares references; equals() compares String content."
+        },
+        {
+          "id": "string-and-immutability:q:why-is-string-a-good-hashmap-key",
+          "type": "deep-dive",
+          "prompt": "Why is String a good HashMap key?",
+          "answer": "Its immutable content keeps hashCode stable after insertion."
+        },
+        {
+          "id": "string-and-immutability:q:what-does-intern-do",
+          "type": "conceptual",
+          "prompt": "What does intern() do?",
+          "answer": "Returns the canonical representation from the String pool."
+        },
+        {
+          "id": "string-and-immutability:q:stringbuilder-vs-stringbuffer",
+          "type": "conceptual",
+          "prompt": "StringBuilder vs StringBuffer?",
+          "answer": "Both are mutable; StringBuilder is not synchronized and is generally preferred for local construction, while StringBuffer synchronizes operations."
+        },
+        {
+          "id": "string-and-immutability:q:why-avoid-repeated-in-a-loop",
+          "type": "deep-dive",
+          "prompt": "Why avoid repeated += in a loop?",
+          "answer": "It can create many intermediate String objects; StringBuilder is usually more efficient."
+        }
+      ],
+      "interviewAnswers": {
+        "s15": "String is immutable in Java, meaning once a String object is created, its value cannot be changed. Immutability makes String pooling safe, supports thread-safe sharing, provides security benefits, and keeps hashCode stable when Strings are used as HashMap keys."
+      },
+      "id": "string-and-immutability",
+      "defaultProvenance": "source"
+    },
+    {
+      "category": "Java",
+      "importance": 4,
+      "difficulty": "Medium",
+      "relatedTopics": [
+        "microservices-saga"
+      ],
+      "title": "Java Exception Handling",
+      "flowcharts": [],
+      "mainPoints": [
+        "Throwable is the root of Java's exception hierarchy.",
+        "Error generally represents serious JVM/system-level problems such as OutOfMemoryError or StackOverflowError.",
+        "Exception represents application-level exceptional conditions.",
+        "Checked exceptions are exceptions other than RuntimeException subclasses that the compiler requires you to handle or declare.",
+        "Unchecked exceptions are RuntimeException subclasses, commonly used for programming errors, invalid arguments/state and domain failures.",
+        "Checked does not mean the exception happens at compile time; the condition occurs at runtime, while the compiler enforces handling/declaring it.",
+        "throw actually throws an exception object.",
+        "throws declares possible exceptions in a method signature.",
+        "Exception propagation means an exception can move up the call stack until a suitable handler is found.",
+        "try-with-resources automatically closes AutoCloseable/Closeable resources.",
+        "@RestControllerAdvice + @ExceptionHandler provide centralized exception-to-HTTP-response mapping in Spring Boot.",
+        "Common HTTP mappings: 400 bad request, 401 unauthorized, 403 forbidden, 404 not found, 409 conflict, 500 unexpected server error.",
+        "Do not blindly catch Exception, swallow exceptions, or log-and-rethrow at every layer.",
+        "In distributed systems, handle transient failures using timeout, retry, backoff, circuit breaker and idempotency where appropriate."
+      ],
+      "questions": [
+        {
+          "id": "java-exception-handling:q:checked-vs-unchecked-exceptions",
+          "type": "conceptual",
+          "prompt": "Checked vs unchecked exceptions?",
+          "answer": "Checked exceptions require compiler-enforced handling/declaring; unchecked exceptions are RuntimeException subclasses."
+        },
+        {
+          "id": "java-exception-handling:q:when-would-you-use-checked-vs-unchecked",
+          "type": "conceptual",
+          "prompt": "When would you use checked vs unchecked?",
+          "answer": "Checked when callers can reasonably recover and explicit handling is valuable; unchecked for programming errors, invalid state/arguments and many domain/application failures."
+        },
+        {
+          "id": "java-exception-handling:q:throw-vs-throws",
+          "type": "conceptual",
+          "prompt": "throw vs throws?",
+          "answer": "throw performs the throw; throws declares possible exceptions."
+        },
+        {
+          "id": "java-exception-handling:q:what-is-exception-propagation",
+          "type": "conceptual",
+          "prompt": "What is exception propagation?",
+          "answer": "The exception moves up the call stack until a suitable handler handles it."
+        },
+        {
+          "id": "java-exception-handling:q:why-try-with-resources",
+          "type": "deep-dive",
+          "prompt": "Why try-with-resources?",
+          "answer": "It reliably closes AutoCloseable resources and reduces cleanup errors."
+        },
+        {
+          "id": "java-exception-handling:q:why-restcontrolleradvice",
+          "type": "deep-dive",
+          "prompt": "Why @RestControllerAdvice?",
+          "answer": "Centralized, consistent mapping of application exceptions to HTTP responses."
+        },
+        {
+          "id": "java-exception-handling:q:what-happens-if-finally-contains-return",
+          "type": "deep-dive",
+          "prompt": "What happens if finally contains return?",
+          "answer": "It can override a prior return or suppress an exception, so it is generally a bad practice."
+        },
+        {
+          "id": "java-exception-handling:q:how-do-you-handle-an-external-service-failure",
+          "type": "production",
+          "prompt": "How do you handle an external service failure?",
+          "answer": "Classify transient vs permanent failures and use appropriate timeout, retry/backoff, circuit breaker, idempotency, error mapping and observability."
+        }
+      ],
+      "interviewAnswers": {
+        "s30": "Java exceptions follow the Throwable hierarchy, with Error generally representing serious JVM-level problems and Exception representing application-level conditions. Checked exceptions must be handled or declared, while RuntimeException subclasses are unchecked. I use try-catch when a layer can meaningfully handle the failure; otherwise I propagate it to an appropriate boundary. In Spring Boot I commonly use custom RuntimeExceptions with @RestControllerAdvice and @ExceptionHandler to produce consistent HTTP responses. For resources I prefer try-with-resources, and for distributed calls I consider timeout, retry, backoff, circuit breaker and idempotency rather than blindly retrying."
+      },
+      "extra": {
+        "sections": {
+          "Rapid Revision — 15 Memory Anchors": "- ConcurrentHashMap = concurrent map using CAS + synchronized bin coordination.\n\n- CHM does not use old segment locking in modern Java.\n\n- CHM does not make arbitrary multi-step operations atomic.\n\n- putIfAbsent / computeIfAbsent / compute / merge are key atomic APIs.\n\n- volatile = visibility + ordering, not compound-operation atomicity.\n\n- AtomicInteger = atomic numeric operations.\n\n- synchronized = mutual exclusion + visibility.\n\n- String = immutable.\n\n- String Pool relies on safe immutable sharing.\n\n- String as HashMap key benefits from stable hashCode.\n\n- == = reference; equals() = content.\n\n- Checked != compile-time occurrence.\n\n- throw = action; throws = declaration.\n\n- try-with-resources = automatic cleanup.\n\n- Spring exception boundary = @RestControllerAdvice + @ExceptionHandler."
+        }
+      },
+      "id": "java-exception-handling",
+      "defaultProvenance": "source"
+    },
+    {
+      "category": "JVM",
+      "importance": 5,
+      "difficulty": "Advanced",
+      "interviewCritical": true,
+      "relatedTopics": [
+        "jvm-gc",
+        "advanced-multithreading"
+      ],
+      "title": "JVM Internals",
+      "tags": [
+        "Heap",
+        "Stack",
+        "Garbage Collection",
+        "ClassLoader",
+        "JIT",
+        "Metaspace"
+      ],
+      "flowcharts": [
+        {
+          "id": "jvm-internals:flow:jvm-overview",
+          "title": "JVM Overview",
+          "steps": [
+            ".java source",
+            "javac",
+            ".class bytecode",
+            "JVM",
+            "machine-specific execution"
+          ],
+          "description": "Generated from an arrow chain in your notes."
+        },
+        {
+          "id": "jvm-internals:flow:gc-roots-and-reachability",
+          "title": "GC Roots and Reachability",
+          "steps": [
+            "GC Roots",
+            "reachable objects",
+            "live"
+          ],
+          "description": "Generated from an arrow chain in your notes."
+        },
+        {
+          "id": "jvm-internals:flow:classloader",
+          "title": "ClassLoader",
+          "steps": [
+            "Load",
+            "Link",
+            "Initialize"
+          ],
+          "description": "Generated from an arrow chain in your notes."
+        },
+        {
+          "id": "jvm-internals:flow:parent-delegation-model",
+          "title": "Parent Delegation Model",
+          "steps": [
+            "Application ClassLoader",
+            "Platform ClassLoader",
+            "Bootstrap ClassLoader"
+          ],
+          "description": "Generated from an arrow chain in your notes."
+        },
+        {
+          "id": "jvm-internals:flow:10-second-revision",
+          "title": "10-Second Revision",
+          "steps": [
+            "JVM",
+            "ClassLoader (Load → Link → Initialize)",
+            "Runtime Memory (Heap, per-thread Stack, Metaspace)",
+            "Execution Engine (Interpreter + JIT)"
+          ],
+          "description": "Generated from an arrow chain in your notes."
+        }
+      ],
+      "overview": "JVM (Java Virtual Machine) is the runtime environment responsible for executing Java bytecode.\n\n- .java source → javac → .class bytecode → JVM → machine-specific execution\n\n- The same bytecode can run on different platforms with a suitable JVM.",
+      "keywords": [
+        "JVM",
+        "Bytecode",
+        "ClassLoader",
+        "Parent Delegation",
+        "Heap",
+        "Stack",
+        "Stack Frame",
+        "Metaspace",
+        "GC Roots",
+        "Reachability",
+        "Young Generation",
+        "Eden",
+        "Survivor",
+        "Old Generation",
+        "Garbage Collection",
+        "Stop-The-World",
+        "OutOfMemoryError",
+        "StackOverflowError",
+        "JIT",
+        "Interpreter",
+        "Hot Code",
+        "Native Machine Code"
+      ],
+      "traps": [
+        "Don't say all objects are always stored on the heap. Better: objects are generally allocated on the heap; JVM optimizations such as escape analysis can affect actual allocation behavior.",
+        "Don't say GC deletes objects. Better: GC reclaims memory occupied by unreachable objects.",
+        "Don't say GC always stops the application. Better: some phases can cause STW pauses while modern collectors perform substantial work concurrently.",
+        "Don't say the stack contains objects. Better: stack frames contain execution state and references; referenced objects are generally on the heap.",
+        "Setting a reference to null does not immediately free memory; the object is eligible for GC only if it is no longer reachable through any live path."
+      ],
+      "quickRevision": [
+        "JVM",
+        "ClassLoader (Load → Link → Initialize)",
+        "Runtime Memory (Heap, per-thread Stack, Metaspace)",
+        "Execution Engine (Interpreter + JIT)",
+        "Heap holds generally allocated objects, stacks hold per-thread method frames, GC reclaims unreachable heap objects, and JIT optimizes hot code"
+      ],
+      "questions": [
+        {
+          "id": "jvm-internals:q:explain-the-difference-between-heap-and-stack-in-java-cover-owne",
+          "type": "deep-dive",
+          "prompt": "Explain the difference between Heap and Stack in Java. Cover ownership, what is stored, method calls, stack exhaustion and an example."
+        },
+        {
+          "id": "jvm-internals:q:what-happens-when-an-object-becomes-unreachable",
+          "type": "deep-dive",
+          "prompt": "What happens when an object becomes unreachable?"
+        },
+        {
+          "id": "jvm-internals:q:what-are-gc-roots",
+          "type": "conceptual",
+          "prompt": "What are GC roots?"
+        },
+        {
+          "id": "jvm-internals:q:explain-young-generation-eden-survivor-and-old-generation",
+          "type": "conceptual",
+          "prompt": "Explain Young Generation, Eden, Survivor and Old Generation."
+        },
+        {
+          "id": "jvm-internals:q:what-is-stop-the-world",
+          "type": "conceptual",
+          "prompt": "What is Stop-The-World?"
+        },
+        {
+          "id": "jvm-internals:q:difference-between-outofmemoryerror-and-stackoverflowerror",
+          "type": "deep-dive",
+          "prompt": "Difference between OutOfMemoryError and StackOverflowError?"
+        },
+        {
+          "id": "jvm-internals:q:what-is-metaspace-and-how-is-it-different-from-the-heap",
+          "type": "conceptual",
+          "prompt": "What is Metaspace and how is it different from the heap?"
+        },
+        {
+          "id": "jvm-internals:q:explain-classloader-and-the-parent-delegation-model",
+          "type": "conceptual",
+          "prompt": "Explain ClassLoader and the parent delegation model."
+        },
+        {
+          "id": "jvm-internals:q:what-does-the-jit-compiler-do",
+          "type": "conceptual",
+          "prompt": "What does the JIT compiler do?"
+        },
+        {
+          "id": "jvm-internals:q:explain-jvm-internals-in-45-60-seconds",
+          "type": "conceptual",
+          "prompt": "Explain JVM internals in 45–60 seconds."
+        }
+      ],
+      "interviewAnswers": {
+        "s30": "At a high level, the JVM loads bytecode through the ClassLoader, manages runtime memory such as the heap, thread stacks and metaspace, and executes bytecode through the interpreter and JIT compiler. Objects are generally allocated on the heap, each thread has its own stack containing method frames and local execution state, while class metadata is maintained in metaspace. Garbage collection identifies unreachable heap objects from GC roots and reclaims memory. The JVM can also JIT-compile frequently executed code into optimized native code."
+      },
+      "mainPoints": [
+        "JVM Architecture — ClassLoader — loads classes and manages the loading/linking/initialization lifecycle.",
+        "Heap — The heap is the main runtime memory area for objects and arrays.",
+        "Stack — Each thread has its own JVM stack.",
+        "Heap vs Stack",
+        "Garbage Collection — GC automatically reclaims heap memory occupied by objects that are no longer reachable.",
+        "GC Roots and Reachability — GC Roots → reachable objects → live.",
+        "Generational Heap — Modern collectors commonly exploit the observation that most objects die young.",
+        "Young / Old Generation Collection — Young/Minor GC primarily deals with the young generation and short-lived objects.",
+        "Stop-The-World — Stop-The-World means application threads are paused during certain JVM/GC phases.",
+        "Why GC Matters in Production — Higher GC frequency can increase CPU usage.",
+        "OutOfMemoryError vs StackOverflowError",
+        "Metaspace — Java 8 replaced the old PermGen area with Metaspace.",
+        "ClassLoader — ClassLoader loads class definitions so they can be linked and initialized.",
+        "ClassLoader Hierarchy — Bootstrap ClassLoader — loads core Java platform classes.",
+        "Parent Delegation Model — A class loader generally delegates a load request to its parent first.",
+        "JIT Compiler — JIT = Just-In-Time compiler."
+      ],
+      "extra": {
+        "sections": {
+          "JVM Architecture": "- ClassLoader — loads classes and manages the loading/linking/initialization lifecycle.\n\n- Heap — generally stores objects and arrays.\n\n- Stack — each thread has its own JVM stack containing stack frames and execution state.\n\n- Metaspace — stores class metadata and related runtime information.\n\n- Execution Engine — interpreter executes bytecode and JIT compiles frequently executed code.",
+          "Heap": "- The heap is the main runtime memory area for objects and arrays.\n\n- Example: User user = new User(); The User object is generally allocated on the heap, while the reference is part of the executing thread's stack frame.\n\n- The heap is shared by threads.\n\n- Garbage collection primarily manages/reclaims unused heap memory.\n\n- Heap pressure can result in OutOfMemoryError: Java heap space.",
+          "Stack": "- Each thread has its own JVM stack.\n\n- Each method invocation creates a stack frame.\n\n- A stack frame contains method execution information such as local variables, operand-stack state and references.\n\n- When the method returns, its stack frame is removed.\n\n- Deep or infinite recursion can exhaust the stack and cause StackOverflowError.",
+          "Heap vs Stack": "| Aspect | Heap | Stack |\n| --- | --- | --- |\n| Ownership | Shared across threads | One stack per thread |\n| Typical contents | Objects and arrays | Stack frames, local execution state and references |\n| Lifetime | Objects remain until unreachable and reclaimed | Frames exist while methods execute |\n| Management | Garbage collector | Managed as methods enter/return |\n| Typical problem | OutOfMemoryError | StackOverflowError |",
+          "Garbage Collection": "- GC automatically reclaims heap memory occupied by objects that are no longer reachable.\n\n- Do not say GC immediately deletes an object. Say the object becomes eligible for GC when it is no longer reachable from GC roots.\n\n- GC is based on reachability, not simply whether one reference variable was set to null.\n\n- Common GC roots include active thread references/local variables, static references and JNI references.",
+          "GC Roots and Reachability": "GC Roots → reachable objects → live. Objects that cannot be reached from GC roots are candidates for reclamation.\n\nExample: User user = new User(); user = null; If no other live reference points to the User object, it becomes eligible for garbage collection.",
+          "Generational Heap": "- Modern collectors commonly exploit the observation that most objects die young.\n\n- Conceptually: Young Generation and Old Generation.\n\n- Young Generation is commonly described using Eden and Survivor spaces.\n\n- New objects are typically allocated in Eden.\n\n- Objects surviving collections may move through survivor spaces and eventually be promoted to Old Generation.\n\n- Exact behavior varies by garbage collector.",
+          "Young / Old Generation Collection": "- Young/Minor GC primarily deals with the young generation and short-lived objects.\n\n- Old-generation collection deals with longer-lived objects.\n\n- Avoid saying 'Major GC always means full heap collection'; terminology and behavior vary by collector.",
+          "Stop-The-World": "- Stop-The-World means application threads are paused during certain JVM/GC phases.\n\n- Modern collectors perform significant work concurrently, so GC does not mean the whole application always stops for the entire collection.\n\n- GC pauses can affect API latency, throughput and user-visible performance.",
+          "Why GC Matters in Production": "- Higher GC frequency can increase CPU usage.\n\n- Longer GC pauses can increase request latency.\n\n- High heap occupancy increases memory pressure.\n\n- Poor allocation patterns can reduce throughput.",
+          "OutOfMemoryError vs StackOverflowError": "| Error | Typical cause |\n| --- | --- |\n| OutOfMemoryError: Java heap space | Heap cannot satisfy an allocation |\n| OutOfMemoryError: Metaspace | Class metadata/metaspace pressure |\n| StackOverflowError | Excessive stack usage, commonly deep/infinite recursion |",
+          "Metaspace": "- Java 8 replaced the old PermGen area with Metaspace.\n\n- Metaspace stores class metadata and related runtime information.\n\n- Interview distinction: Heap → objects; Stack → per-thread execution frames; Metaspace → class metadata.",
+          "ClassLoader": "ClassLoader loads class definitions so they can be linked and initialized.\n\n- Loading\n\n- Linking — verification, preparation and resolution\n\n- Initialization\n\nMemory phrase: Load → Link → Initialize.",
+          "ClassLoader Hierarchy": "- Bootstrap ClassLoader — loads core Java platform classes.\n\n- Platform ClassLoader — loads platform-level Java classes/modules.\n\n- Application ClassLoader — loads application classes from the application classpath/module path.",
+          "Parent Delegation Model": "A class loader generally delegates a load request to its parent first. This helps maintain consistency and security.\n\nConceptually: Application ClassLoader → Platform ClassLoader → Bootstrap ClassLoader.",
+          "JIT Compiler": "- JIT = Just-In-Time compiler.\n\n- The JVM can initially interpret bytecode.\n\n- Frequently executed ('hot') code can be compiled into optimized native machine code.\n\n- This allows long-running Java applications to become highly optimized at runtime."
+        }
+      },
+      "provenance": {
+        "mainPoints": "derived"
+      },
+      "id": "jvm-internals",
+      "defaultProvenance": "source"
+    },
+    {
+      "category": "Concurrency",
+      "importance": 5,
+      "difficulty": "Advanced",
+      "interviewCritical": true,
+      "parent": "concurrenthashmap-and-java-concurrency",
+      "relatedTopics": [
+        "concurrenthashmap-and-java-concurrency",
+        "jvm-internals"
+      ],
+      "title": "Advanced Multithreading",
+      "flowcharts": [
+        {
+          "id": "advanced-multithreading:flow:10-second-revision",
+          "title": "10-Second Revision",
+          "steps": [
+            "ExecutorService",
+            "Thread Pool",
+            "Callable/Future",
+            "CompletableFuture",
+            "thenApply / thenCompose / thenCombine / allOf",
+            "ReentrantLock / ReadWriteLock",
+            "Race Condition",
+            "Deadlock",
+            "Virtual Threads (Java 21)",
+            "I/O-bound vs CPU-bound"
+          ],
+          "description": "Generated from an arrow chain in your notes."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "advanced-multithreading:fc:phrase-sequential-vs-parallel-calls",
+          "front": "How do you phrase \"Sequential vs Parallel Calls\" in an interview?",
+          "back": "latency is roughly bounded by the slowest independent call plus overhead."
+        }
+      ],
+      "questions": [
+        {
+          "id": "advanced-multithreading:q:explain-executorservice",
+          "type": "conceptual",
+          "prompt": "Explain ExecutorService in an interview.",
+          "answer": "ExecutorService provides a managed way to execute asynchronous tasks using a pool of worker threads rather than creating threads manually for every task. It controls concurrency, reuses threads and provides APIs such as execute() and submit(). submit() returns a Future that can represent the task result. In production I choose pool size based on workload characteristics, especially CPU-bound versus I/O-bound tasks, and shut the executor down properly."
+        },
+        {
+          "id": "advanced-multithreading:q:explain-completablefuture",
+          "type": "conceptual",
+          "prompt": "Explain CompletableFuture in an interview.",
+          "answer": "CompletableFuture provides a composable API for asynchronous programming. I can chain transformations using thenApply, compose dependent asynchronous operations using thenCompose, combine independent operations using thenCombine, or wait for multiple operations with allOf. It also provides exception handling such as exceptionally and handle. It is useful when a backend request needs to call multiple independent services concurrently and combine their results."
+        },
+        {
+          "id": "advanced-multithreading:q:explain-virtual-threads",
+          "type": "conceptual",
+          "prompt": "Explain Virtual Threads in an interview.",
+          "answer": "Virtual threads, finalized in Java 21, are lightweight JVM-managed threads designed for high concurrency. They are particularly useful for workloads with lots of blocking I/O because blocked virtual threads can be suspended while carrier threads execute other work. They do not make CPU-bound workloads faster; the main benefit is scalable concurrency with simpler thread-per-request programming."
+        },
+        {
+          "id": "advanced-multithreading:q:what-is-executorservice-why-use-a-thread-pool-instead-of-creatin",
+          "type": "deep-dive",
+          "prompt": "What is ExecutorService, why use a thread pool instead of creating a new Thread for every task, and what is the difference between execute() and submit()?"
+        },
+        {
+          "id": "advanced-multithreading:q:three-independent-services-take-200-ms-300-ms-and-400-ms-what-is",
+          "type": "production",
+          "prompt": "Three independent services take 200 ms, 300 ms and 400 ms. What is the approximate sequential latency and what can it be with CompletableFuture?"
+        },
+        {
+          "id": "advanced-multithreading:q:what-is-the-difference-between-thenapply-thencompose-and-thencom",
+          "type": "deep-dive",
+          "prompt": "What is the difference between thenApply(), thenCompose() and thenCombine()?"
+        },
+        {
+          "id": "advanced-multithreading:q:why-is-future-get-considered-blocking",
+          "type": "deep-dive",
+          "prompt": "Why is Future.get() considered blocking?"
+        },
+        {
+          "id": "advanced-multithreading:q:what-is-reentrantlock-and-how-is-it-different-from-synchronized",
+          "type": "conceptual",
+          "prompt": "What is ReentrantLock and how is it different from synchronized?"
+        },
+        {
+          "id": "advanced-multithreading:q:what-does-reentrant-mean-in-reentrantlock",
+          "type": "conceptual",
+          "prompt": "What does reentrant mean in ReentrantLock?"
+        },
+        {
+          "id": "advanced-multithreading:q:when-would-you-use-readwritelock",
+          "type": "conceptual",
+          "prompt": "When would you use ReadWriteLock?"
+        },
+        {
+          "id": "advanced-multithreading:q:what-is-a-race-condition-give-a-java-example-and-explain-how-you",
+          "type": "conceptual",
+          "prompt": "What is a race condition? Give a Java example and explain how you would fix it."
+        },
+        {
+          "id": "advanced-multithreading:q:what-is-deadlock-how-can-you-prevent-it",
+          "type": "conceptual",
+          "prompt": "What is deadlock? How can you prevent it?"
+        },
+        {
+          "id": "advanced-multithreading:q:what-are-virtual-threads-and-when-should-you-use-them",
+          "type": "conceptual",
+          "prompt": "What are virtual threads and when should you use them?"
+        },
+        {
+          "id": "advanced-multithreading:q:platform-threads-vs-virtual-threads",
+          "type": "conceptual",
+          "prompt": "Platform threads vs virtual threads?"
+        },
+        {
+          "id": "advanced-multithreading:q:why-don-t-virtual-threads-make-cpu-bound-workloads-faster",
+          "type": "deep-dive",
+          "prompt": "Why don't virtual threads make CPU-bound workloads faster?"
+        },
+        {
+          "id": "advanced-multithreading:q:design-an-api-that-calls-three-independent-downstream-services-a",
+          "type": "system-design",
+          "prompt": "Design an API that calls three independent downstream services and combines the results. How would you reduce latency and handle failures?"
+        }
+      ],
+      "keywords": [
+        "ExecutorService",
+        "Thread Pool",
+        "Worker Thread",
+        "Callable",
+        "Future",
+        "execute()",
+        "submit()",
+        "CompletableFuture",
+        "supplyAsync()",
+        "thenApply",
+        "thenCompose",
+        "thenCombine",
+        "allOf",
+        "exceptionally",
+        "handle",
+        "ReentrantLock",
+        "tryLock",
+        "ReadWriteLock",
+        "Race Condition",
+        "Deadlock",
+        "Lock Ordering",
+        "Platform Thread",
+        "Virtual Thread",
+        "Carrier Thread",
+        "Java 21",
+        "I/O-bound",
+        "CPU-bound"
+      ],
+      "traps": [
+        "CompletableFuture is not automatically non-blocking; get() and join() can block.",
+        "Virtual threads do not make CPU-bound workloads faster.",
+        "thenApply and thenCompose are not interchangeable.",
+        "More threads do not always mean better performance; contention and context switching can hurt.",
+        "Always unlock ReentrantLock in finally.",
+        "Parallel calls are not guaranteed to finish at exactly the slowest-call duration; real systems have overhead.",
+        "Consider downstream capacity, timeouts, cancellation and failure handling when using concurrency."
+      ],
+      "quickRevision": [
+        "ExecutorService",
+        "Thread Pool",
+        "Callable/Future",
+        "CompletableFuture",
+        "thenApply / thenCompose / thenCombine / allOf",
+        "ReentrantLock / ReadWriteLock",
+        "Race Condition",
+        "Deadlock",
+        "Virtual Threads (Java 21)",
+        "I/O-bound vs CPU-bound"
+      ],
+      "mainPoints": [
+        "ExecutorService — ExecutorService manages asynchronous tasks using reusable worker threads.",
+        "Callable and Future — Callable<T> can return a value and throw checked exceptions.",
+        "CompletableFuture — CompletableFuture is a composable API for asynchronous programming.",
+        "Sequential vs Parallel Calls — For independent downstream calls taking 200 ms, 300 ms and 400 ms:",
+        "thenApply vs thenCompose vs thenCombine vs allOf — Mental model: thenApply = transform; thenCompose = dependent async operation; thenCombine = independent results; allOf = wait for many.",
+        "ReentrantLock — ReentrantLock provides explicit locking with features such as tryLock(), timed acquisition and interruptible acquisition.",
+        "ReadWriteLock — ReentrantReadWriteLock allows multiple concurrent readers while writers have exclusive access.",
+        "Race Conditions — A race condition occurs when the result depends on the timing/interleaving of concurrent operations on shared mutable state.",
+        "Deadlock — Thread A: holds Lock1 → waits for Lock2",
+        "Virtual Threads — Java 21 — Virtual threads are lightweight JVM-managed threads finalized in Java 21."
+      ],
+      "overview": "ExecutorService manages asynchronous tasks using reusable worker threads.",
+      "extra": {
+        "sections": {
+          "ExecutorService": "ExecutorService manages asynchronous tasks using reusable worker threads. Instead of creating a new Thread for every task, a thread pool controls concurrency and reduces thread-creation, memory and scheduling overhead.\n\n- newFixedThreadPool(n): fixed worker count; extra tasks wait in a queue.\n\n- newSingleThreadExecutor(): one worker; tasks execute sequentially.\n\n- newScheduledThreadPool(n): delayed/periodic tasks.\n\n- execute(Runnable): fire-and-forget; no result.\n\n- submit(...): returns a Future; supports Runnable or Callable.\n\n- Pool size should reflect workload: CPU-bound vs I/O-bound.\n\n```java\nExecutorService executor = Executors.newFixedThreadPool(5);\nexecutor.execute(() -> sendEmail());\nFuture future = executor.submit(() -> fetchUserName());\nString name = future.get(); // blocks\n```",
+          "Callable and Future": "- Callable<T> can return a value and throw checked exceptions.\n\n- Future represents a pending/completed result.\n\n- Future.get() waits and can block.\n\n- Future also supports cancellation and completion checks.",
+          "CompletableFuture": "CompletableFuture is a composable API for asynchronous programming. It is especially useful when a backend request calls multiple independent services concurrently and combines their results.\n\n```java\nCompletableFuture\n profile =\n    CompletableFuture.supplyAsync(() -> getProfile());\n\nCompletableFuture orders =\n    CompletableFuture.supplyAsync(() -> getOrders());\n\nCompletableFuture recs =\n    CompletableFuture.supplyAsync(() -> getRecommendations());\n\nCompletableFuture.allOf(profile, orders, recs).join();\n```",
+          "Sequential vs Parallel Calls": "For independent downstream calls taking 200 ms, 300 ms and 400 ms:\n\n- Sequential ≈ 200 + 300 + 400 = 900 ms, ignoring overhead.\n\n- Parallel with CompletableFuture ≈ max(200, 300, 400) = 400 ms plus scheduling/network/processing overhead.\n\n- Interview phrasing: latency is roughly bounded by the slowest independent call plus overhead.\n\n```text\nSequential:\nProfile 200 → Orders 300 → Recommendations 400\n≈ 900 ms\n\nParallel:\nProfile ───── 200 ──┐\nOrders ────── 300 ──┼─→ Combine\nRecommendations 400 ┘\n≈ 400 ms + overhead\n```",
+          "thenApply vs thenCompose vs thenCombine vs allOf": "| Method | Meaning | Example |\n| --- | --- | --- |\n| thenApply | Transform a completed result | User → UserDTO |\n| thenCompose | Chain a dependent async operation; flatten nested Future | User → async Orders |\n| thenCombine | Combine two independent futures | Profile + Orders → Dashboard |\n| allOf | Wait for multiple futures | Wait for 3 service calls |\n| exceptionally | Fallback after failure | Default result |\n| handle | Handle success and failure | Map either outcome |\n\n```java\n// thenApply\nCompletableFuture dto =\n    userFuture.thenApply(user -> toDto(user));\n\n// thenCompose\nCompletableFuture orders =\n    userFuture.thenCompose(user -> getOrders(user.getId()));\n```\n\nMental model: thenApply = transform; thenCompose = dependent async operation; thenCombine = independent results; allOf = wait for many.",
+          "ReentrantLock": "ReentrantLock provides explicit locking with features such as tryLock(), timed acquisition and interruptible acquisition.\n\n```java\nlock.lock();\ntry {\n    criticalSection();\n} finally {\n    lock.unlock();\n}\n```\n\n- Always unlock in finally.\n\n- tryLock() can avoid waiting forever.\n\n- Reentrant means the same thread can acquire the same lock multiple times; acquisitions must be matched by unlocks.",
+          "ReadWriteLock": "ReentrantReadWriteLock allows multiple concurrent readers while writers have exclusive access. It can help in read-heavy workloads, but it is not automatically faster for every workload.",
+          "Race Conditions": "A race condition occurs when the result depends on the timing/interleaving of concurrent operations on shared mutable state.\n\n```java\n// Not atomic:\ncount++;\n\n// Conceptually:\nread → add 1 → write\n```\n\n- AtomicInteger/AtomicLong: good for simple atomic counters.\n\n- synchronized/locks: appropriate for larger critical sections and multi-variable invariants.\n\n- ConcurrentHashMap makes map operations safe, but a multi-step get-then-update sequence still needs an atomic operation or external synchronization.",
+          "Deadlock": "Thread A: holds Lock1 → waits for Lock2\n\nThread B: holds Lock2 → waits for Lock1\n\n- Prevent with consistent lock ordering.\n\n- Keep critical sections small.\n\n- Use tryLock() with timeout where appropriate.\n\n- Avoid unnecessary nested locks.",
+          "Virtual Threads — Java 21": "Virtual threads are lightweight JVM-managed threads finalized in Java 21. They are designed for very high concurrency, particularly workloads involving blocking I/O.\n\n- A virtual thread runs on a carrier/platform thread.\n\n- When supported blocking I/O occurs, the virtual thread can suspend and the carrier can execute other work.\n\n- They improve scalable concurrency, not raw CPU performance.\n\n- CPU-bound work is still limited by available CPU cores.\n\n| Aspect | Platform Thread | Virtual Thread |\n| --- | --- | --- |\n| Cost | Higher | Very low |\n| Concurrency | More limited | Very high |\n| Best fit | General / CPU-oriented | High-concurrency blocking I/O |\n| Execution | OS-backed | JVM-managed on carrier |"
+        }
+      },
+      "provenance": {
+        "mainPoints": "derived",
+        "overview": "derived"
+      },
+      "id": "advanced-multithreading",
+      "defaultProvenance": "source"
+    },
+    {
+      "title": "Garbage Collection",
+      "id": "jvm-gc",
+      "category": "JVM",
+      "difficulty": "Advanced",
+      "importance": 5,
+      "parent": "jvm-internals",
+      "overview": "Garbage collection automatically reclaims heap objects that are no longer reachable. Modern collectors are generational: most objects die young, so the young generation is collected often and cheaply.",
+      "flowcharts": [
+        {
+          "id": "jvm-gc:flow:flowchart-object-lifecycle-in-a-generati",
+          "title": "Object lifecycle in a generational heap",
+          "steps": [
+            "new Object() → Eden",
+            "Eden full? -> YES: Minor GC | NO: Keep allocating",
+            "Object reachable? -> NO: Reclaimed | YES: Copy to survivor (age++)",
+            "Age ≥ tenuring threshold? -> YES: Promote to Old Gen | NO: Stay in survivor",
+            "Old gen pressure → mixed / major collection"
+          ]
+        }
+      ],
+      "mainPoints": [
+        "**Reachability** — anything not reachable from GC roots is garbage.",
+        "**Generational hypothesis** — most objects die young.",
+        "**Young gen** — Eden + two survivor spaces; minor GCs copy live objects.",
+        "**Promotion** — objects surviving enough collections (tenuring threshold) move to old gen.",
+        "**Stop-the-world (STW)** — pauses application threads; collectors aim to minimize them.",
+        "**G1** — default since Java 9; region-based, targets a pause goal (-XX:MaxGCPauseMillis).",
+        "**ZGC** — concurrent, sub-millisecond pauses, generational since Java 21."
+      ],
+      "keywords": [
+        "**Eden**: Region where new objects are allocated.",
+        "**Survivor spaces**: S0/S1 — objects surviving a minor GC are copied here.",
+        "**Tenuring threshold**: Number of minor GCs survived before promotion to old gen.",
+        "**STW**: Stop-the-world pause where all application threads halt.",
+        "**G1**: Garbage-First, region-based collector with pause-time goals.",
+        "**ZGC**: Low-latency concurrent collector with colored pointers / load barriers."
+      ],
+      "questions": [
+        {
+          "id": "jvm-gc:q:your-service-has-periodic-latency-spikes-of-1-2-seconds-you-susp",
+          "type": "debugging",
+          "prompt": "Your service has periodic latency spikes of 1–2 seconds. You suspect GC. How do you confirm and fix it?",
+          "answer": "Enable GC logging (-Xlog:gc*) and correlate pause times with the latency spikes. Look at pause type and cause: full GCs, humongous allocations in G1, promotion failures, or a heap too small for the live set. Fixes include right-sizing the heap, reducing allocation rate, tuning MaxGCPauseMillis, avoiding huge temporary objects, or switching to ZGC for latency-sensitive services.",
+          "keyPoints": [
+            "enable GC logs",
+            "correlate pauses with latency spikes",
+            "check for full GC",
+            "humongous allocations in G1",
+            "heap sizing vs live set",
+            "reduce allocation rate",
+            "consider ZGC"
+          ],
+          "keywords": [
+            "Xlog:gc",
+            "full GC",
+            "humongous",
+            "MaxGCPauseMillis",
+            "ZGC",
+            "allocation rate"
+          ],
+          "difficulty": "Hard"
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "jvm-gc:fc:default-gc-since-java-9",
+          "front": "Default GC since Java 9?",
+          "back": "G1."
+        },
+        {
+          "id": "jvm-gc:fc:generational-hypothesis",
+          "front": "Generational hypothesis?",
+          "back": "Most objects die young."
+        }
+      ],
+      "relatedTopics": [
+        "jvm-internals"
+      ],
+      "interviewAnswers": {
+        "s30": "The GC traces live objects from GC roots and reclaims the rest. Because most objects die young, the heap is generational: new objects go to Eden, minor GCs copy survivors between survivor spaces and promote long-lived ones to the old generation. G1, the default, splits the heap into regions and collects the ones with the most garbage first to meet a pause-time target, while ZGC does almost everything concurrently for sub-millisecond pauses."
+      },
+      "defaultProvenance": "ai-generated"
+    },
+    {
+      "title": "Kafka Fundamentals",
+      "id": "kafka",
+      "category": "Kafka",
+      "difficulty": "Advanced",
+      "importance": 5,
+      "interviewCritical": true,
+      "overview": "Kafka is a distributed, partitioned, replicated commit log. Producers append records to topic partitions; consumer groups read them in order per partition, tracking progress with offsets.",
+      "flowcharts": [
+        {
+          "id": "kafka:flow:flowchart-message-with-a-key",
+          "title": "Message with a key",
+          "steps": [
+            "producer.send(key, value)",
+            "partition = hash(key) % numPartitions",
+            "Leader broker appends to log",
+            "acks=all? -> YES: Wait for ISR replication | NO: Ack sooner (risk of loss)",
+            "Consumer in group polls partition",
+            "Process record",
+            "Commit offset"
+          ]
+        }
+      ],
+      "mainPoints": [
+        "**Topic & partitions** — a topic is split into ordered, append-only partitions.",
+        "**Ordering** — guaranteed only within a partition; same key → same partition.",
+        "**Consumer groups** — each partition is consumed by exactly one consumer in a group.",
+        "**Offsets** — consumers commit their position; at-least-once is the default semantic.",
+        "**Replication** — leader + followers; ISR = in-sync replicas.",
+        "**Durability** — acks=all + min.insync.replicas ≥ 2 + idempotent producer.",
+        "**Rebalancing** — partitions are reassigned when consumers join/leave.",
+        "**Exactly-once** — idempotent producer + transactions (read-process-write)."
+      ],
+      "keywords": [
+        "**Partition**: Ordered, immutable sequence of records; unit of parallelism and ordering.",
+        "**Offset**: Position of a record within a partition.",
+        "**Consumer group**: Set of consumers sharing a group.id that divide partitions among themselves.",
+        "**ISR**: In-sync replicas — followers caught up with the leader.",
+        "**acks=all**: Producer waits for all in-sync replicas to acknowledge.",
+        "**Consumer lag**: Difference between the latest offset and the group's committed offset.",
+        "**DLQ**: Dead letter queue/topic for records that repeatedly fail processing.",
+        "**Rebalance**: Reassignment of partitions among group members."
+      ],
+      "questions": [
+        {
+          "id": "kafka:q:explain-how-kafka-guarantees-ordering",
+          "type": "deep-dive",
+          "prompt": "Explain how Kafka guarantees ordering.",
+          "answer": "Kafka only guarantees order within a partition. Producers send records with the same key to the same partition, and a partition is consumed by a single consumer in the group, so per-key order holds. To keep it under retries, enable the idempotent producer (or limit max.in.flight.requests.per.connection). Ordering can break if you change the partition count, or if the consumer processes records from a partition concurrently.",
+          "keyPoints": [
+            "order only within a partition",
+            "same key goes to the same partition",
+            "one consumer per partition in a group",
+            "idempotent producer preserves order under retries",
+            "changing partition count breaks key mapping",
+            "concurrent processing in the consumer breaks order"
+          ],
+          "keywords": [
+            "partition",
+            "producer key",
+            "idempotent producer",
+            "max.in.flight",
+            "consumer concurrency"
+          ],
+          "followUps": [
+            "What happens when a partition leader fails?"
+          ],
+          "difficulty": "Hard"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "kafka:sc:consumer-lag-keeps-growing",
+          "title": "Consumer lag keeps growing",
+          "category": "Kafka",
+          "difficulty": "Hard",
+          "xp": 150,
+          "situation": "Consumer lag on the order-events topic has grown from near zero to 2 million records over an hour. Producers look normal. Downstream reports are delayed.",
+          "prompt": "How do you investigate and fix it?",
+          "thoughtProcess": [
+            "Check lag per partition — all partitions, or a few hot ones?",
+            "Hot partitions → skewed keys; uniform lag → consumers too slow",
+            "Check processing time per record and downstream (DB/API) latency",
+            "Look for rebalance storms (max.poll.interval.ms exceeded, long GC)",
+            "Check for a poison message being retried forever",
+            "Scale consumers up to the partition count; add partitions only with care (key mapping changes)",
+            "Batch downstream writes; move failures to a DLQ"
+          ],
+          "concepts": [
+            "consumer lag",
+            "rebalance",
+            "max.poll.interval.ms",
+            "hot partition",
+            "DLQ",
+            "back-pressure"
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "kafka:fc:kafka-ordering-scope",
+          "front": "Kafka ordering scope?",
+          "back": "Per partition only."
+        },
+        {
+          "id": "kafka:fc:max-useful-consumers-in-a-group",
+          "front": "Max useful consumers in a group?",
+          "back": "Number of partitions — extras sit idle."
+        }
+      ],
+      "relatedTopics": [
+        "microservices-saga"
+      ],
+      "interviewAnswers": {
+        "s30": "Kafka is a distributed commit log. Topics are split into partitions, which are ordered append-only logs replicated across brokers. Producers choose the partition, usually by key, so ordering is guaranteed per key. Consumers in a group split the partitions between them and commit offsets to track progress, which gives at-least-once delivery by default; with idempotent producers and transactions you can get exactly-once processing within Kafka."
+      },
+      "defaultProvenance": "ai-generated"
+    },
+    {
+      "title": "Microservices & Sagas",
+      "id": "microservices-saga",
+      "category": "Microservices",
+      "difficulty": "Advanced",
+      "importance": 5,
+      "interviewCritical": true,
+      "overview": "In microservices each service owns its data, so a business transaction spanning services can't use a single ACID transaction. Sagas coordinate a sequence of local transactions with compensating actions, relying on reliable messaging, idempotency and resilience patterns.",
+      "flowcharts": [
+        {
+          "id": "microservices-saga:flow:keywords",
+          "title": "Keywords",
+          "steps": [
+            "**Circuit breaker**: Closed",
+            "Open (fail fast)",
+            "Half-open (probe) state machine around remote calls"
+          ],
+          "description": "Generated from an arrow chain in your notes."
+        },
+        {
+          "id": "microservices-saga:flow:flowchart-order-saga-orchestrated",
+          "title": "Order saga (orchestrated)",
+          "steps": [
+            "Create order (PENDING)",
+            "Reserve inventory",
+            "Reserved? -> NO: Cancel order | YES: Charge payment",
+            "Payment OK? -> YES: Confirm order | NO: Release inventory → Cancel order"
+          ]
+        },
+        {
+          "id": "microservices-saga:flow:flashcards",
+          "title": "Flashcards",
+          "steps": [
+            "Circuit breaker states? :: Closed",
+            "Open",
+            "Half-open"
+          ],
+          "description": "Generated from an arrow chain in your notes."
+        }
+      ],
+      "mainPoints": [
+        "**Database per service** — no distributed ACID; consistency is eventual.",
+        "**Saga** — sequence of local transactions; on failure run compensating actions.",
+        "**Orchestration vs choreography** — central coordinator vs services reacting to events.",
+        "**Transactional outbox** — write the event in the same DB transaction, publish asynchronously.",
+        "**Idempotency** — every consumer and API must tolerate duplicates (idempotency keys).",
+        "**Retries with backoff + jitter** — for transient failures only.",
+        "**Circuit breaker** — stop calling a failing dependency, fail fast, recover gradually.",
+        "**2PC** — avoided: blocking, coordinator is a single point of failure, poor availability."
+      ],
+      "keywords": [
+        "**Saga**: Long-running business transaction made of local transactions plus compensations.",
+        "**Compensating action**: Semantic undo of a completed step, e.g. release reserved inventory.",
+        "**Outbox pattern**: Persist events in an outbox table in the same transaction; a relay publishes them.",
+        "**Idempotency key**: Client-supplied unique key so retries don't apply an operation twice.",
+        "**Circuit breaker**: Closed → Open (fail fast) → Half-open (probe) state machine around remote calls.",
+        "**Eventual consistency**: Replicas/services converge over time rather than instantly.",
+        "**Exponential backoff**: Retry delays that grow (with jitter) to avoid thundering herds.",
+        "**Dead letter queue**: Destination for messages that fail after max retries."
+      ],
+      "questions": [
+        {
+          "id": "microservices-saga:q:orchestration-or-choreography-for-a-saga-how-do-you-choose",
+          "type": "system-design",
+          "prompt": "Orchestration or choreography for a saga — how do you choose?",
+          "answer": "Choreography — services reacting to each other's events — is simple for 2–3 steps and keeps services decoupled, but the flow becomes hard to see and debug as it grows, and cyclic dependencies creep in. Orchestration uses a central saga coordinator that tells each service what to do and tracks state, which makes complex flows, timeouts and compensations explicit and observable, at the cost of a coordinating component. I'd pick choreography for small flows and orchestration for complex, business-critical ones like order fulfillment.",
+          "keyPoints": [
+            "choreography services react to events",
+            "choreography good for small flows",
+            "hard to trace as it grows",
+            "orchestration central coordinator tracks state",
+            "explicit timeouts and compensations",
+            "orchestration for complex critical flows"
+          ],
+          "keywords": [
+            "orchestration",
+            "choreography",
+            "saga coordinator",
+            "compensation",
+            "coupling"
+          ],
+          "difficulty": "Hard"
+        },
+        {
+          "id": "microservices-saga:q:what-is-the-transactional-outbox-pattern-and-why-is-it-needed",
+          "type": "conceptual",
+          "prompt": "What is the transactional outbox pattern and why is it needed?",
+          "answer": "It solves the dual-write problem: you can't atomically update your database and publish to Kafka. Instead, write the business change and the event into an outbox table in the same local transaction; a separate relay — a poller or CDC like Debezium — publishes outbox rows to the broker. Delivery is at-least-once, so consumers must be idempotent.",
+          "keyPoints": [
+            "dual write problem",
+            "event written in same transaction as business data",
+            "outbox table",
+            "relay or CDC publishes",
+            "at-least-once delivery",
+            "consumers must be idempotent"
+          ],
+          "keywords": [
+            "dual write",
+            "outbox table",
+            "CDC",
+            "Debezium",
+            "at-least-once",
+            "idempotent"
+          ],
+          "difficulty": "Medium"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "microservices-saga:sc:payment-service-failure",
+          "title": "PAYMENT SERVICE FAILURE",
+          "category": "Microservices",
+          "difficulty": "S",
+          "xp": 250,
+          "situation": "Your order service has successfully created an order. Inventory has been reserved. The call to the payment service times out after 3 seconds.",
+          "prompt": "What happens next? Design the failure handling.",
+          "thoughtProcess": [
+            "A timeout means the outcome is UNKNOWN — the payment may have succeeded",
+            "Never blindly compensate or blindly retry a charge",
+            "Retry with the same idempotency key so the payment is applied at most once",
+            "Or query the payment status by idempotency key before deciding",
+            "If confirmed failed (or retries exhausted): run compensations — release inventory, cancel order",
+            "If confirmed succeeded: continue the saga → confirm order",
+            "Persist saga state so a crash mid-way can resume",
+            "Publish events via the outbox; exhausted messages go to a DLQ with alerting",
+            "Wrap payment calls with a circuit breaker to fail fast during an outage"
+          ],
+          "solutionFlow": {
+            "id": "microservices-saga:sc:payment-service-failure:flow",
+            "title": "Solution flow",
+            "steps": [
+              "Order created",
+              "Inventory reserved",
+              "Payment call times out",
+              "Outcome unknown → query status / retry with idempotency key",
+              "Payment succeeded? -> YES: Confirm order | NO: Compensate",
+              "Release inventory",
+              "Cancel order → notify user"
+            ]
+          },
+          "concepts": [
+            "Saga",
+            "Idempotency",
+            "Retry",
+            "Backoff",
+            "Circuit Breaker",
+            "Outbox",
+            "Compensating Action",
+            "Eventual Consistency",
+            "Dead Letter Queue"
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "microservices-saga:fc:why-not-2pc-across-microservices",
+          "front": "Why not 2PC across microservices?",
+          "back": "Blocking protocol, coordinator SPOF, poor availability, tight coupling."
+        },
+        {
+          "id": "microservices-saga:fc:circuit-breaker-states",
+          "front": "Circuit breaker states?",
+          "back": "Closed → Open → Half-open."
+        }
+      ],
+      "relatedTopics": [
+        "kafka",
+        "database-transactions"
+      ],
+      "interviewAnswers": {
+        "s30": "Since each microservice owns its database, I handle cross-service transactions with sagas: a chain of local transactions where each step publishes an event, and failures trigger compensating actions to undo earlier steps. I publish events with the transactional outbox pattern so the DB write and the event can't diverge, make every consumer idempotent because messages can be redelivered, and protect calls with timeouts, retries with exponential backoff and circuit breakers."
+      },
+      "defaultProvenance": "ai-generated"
+    },
+    {
+      "title": "Database Transactions",
+      "id": "database-transactions",
+      "category": "Database",
+      "difficulty": "Hard",
+      "importance": 5,
+      "interviewCritical": true,
+      "overview": "A transaction groups operations so they succeed or fail together (ACID). Isolation levels trade consistency for concurrency, and most databases implement them with MVCC and locks.",
+      "flowcharts": [
+        {
+          "id": "database-transactions:flow:flowchart-optimistic-locking-update",
+          "title": "Optimistic locking update",
+          "steps": [
+            "Read row (version = 5)",
+            "Modify in memory",
+            "UPDATE … SET version = 6 WHERE id = ? AND version = 5",
+            "Rows updated = 1? -> YES: Commit | NO: Conflict → retry or report"
+          ]
+        }
+      ],
+      "mainPoints": [
+        "**ACID** — Atomicity, Consistency, Isolation, Durability.",
+        "**Isolation levels** — Read Uncommitted < Read Committed < Repeatable Read < Serializable.",
+        "**Anomalies** — dirty read, non-repeatable read, phantom read, lost update, write skew.",
+        "**MVCC** — readers see a snapshot; writers don't block readers.",
+        "**Optimistic locking** — version column; update fails if the version changed (@Version).",
+        "**Pessimistic locking** — SELECT … FOR UPDATE holds row locks.",
+        "**@Transactional propagation** — REQUIRED (join or create), REQUIRES_NEW (suspend and start new).",
+        "**Self-invocation trap** — calling a @Transactional method from the same class bypasses the proxy."
+      ],
+      "keywords": [
+        "**Dirty read**: Reading another transaction's uncommitted data.",
+        "**Non-repeatable read**: Same row read twice returns different values.",
+        "**Phantom read**: Re-running a range query returns new rows.",
+        "**MVCC**: Multi-version concurrency control — snapshots instead of read locks.",
+        "**Optimistic locking**: Detect conflicts at commit using a version column.",
+        "**SELECT FOR UPDATE**: Locks selected rows until the transaction ends.",
+        "**Propagation**: How @Transactional behaves when a transaction already exists."
+      ],
+      "questions": [
+        {
+          "id": "database-transactions:q:two-users-book-the-last-seat-at-the-same-time-and-both-succeed-h",
+          "type": "production",
+          "prompt": "Two users book the last seat at the same time and both succeed. How do you prevent double booking?",
+          "answer": "It's a lost-update race: both read \"1 seat left\" and both write. Options: a conditional atomic update (UPDATE seats SET left = left - 1 WHERE id = ? AND left > 0, check rows affected); optimistic locking with a version column and retry; pessimistic SELECT … FOR UPDATE for high-contention rows; or a unique constraint on (seat, show) so the database rejects the duplicate. Make the booking API idempotent too.",
+          "keyPoints": [
+            "lost update race condition",
+            "conditional atomic update with rows affected",
+            "optimistic locking version column",
+            "pessimistic select for update",
+            "unique constraint",
+            "idempotent booking API"
+          ],
+          "keywords": [
+            "lost update",
+            "optimistic locking",
+            "SELECT FOR UPDATE",
+            "unique constraint",
+            "idempotency"
+          ],
+          "difficulty": "Hard"
+        },
+        {
+          "id": "database-transactions:q:why-doesn-t-transactional-work-when-i-call-the-method-from-the-s",
+          "type": "deep-dive",
+          "prompt": "Why doesn't @Transactional work when I call the method from the same class?",
+          "answer": "Spring implements @Transactional with a proxy around the bean. A call from another bean goes through the proxy, which starts the transaction; a call to this.method() from inside the class bypasses the proxy, so no transaction is started. Fix by moving the method to another bean, injecting the proxy, or using TransactionTemplate.",
+          "keyPoints": [
+            "Spring uses a proxy",
+            "external calls go through the proxy",
+            "self-invocation bypasses the proxy",
+            "move method to another bean or use TransactionTemplate"
+          ],
+          "keywords": [
+            "proxy",
+            "self-invocation",
+            "AOP",
+            "TransactionTemplate"
+          ],
+          "difficulty": "Medium"
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "database-transactions:fc:postgres-default-isolation",
+          "front": "Postgres default isolation?",
+          "back": "Read Committed."
+        },
+        {
+          "id": "database-transactions:fc:mysql-innodb-default-isolation",
+          "front": "MySQL InnoDB default isolation?",
+          "back": "Repeatable Read."
+        }
+      ],
+      "relatedTopics": [
+        "microservices-saga",
+        "java-exception-handling",
+        "caching-redis"
+      ],
+      "interviewAnswers": {
+        "s30": "A transaction guarantees ACID: all-or-nothing, consistent, isolated and durable. Isolation is tunable — Postgres defaults to Read Committed, MySQL InnoDB to Repeatable Read — and higher levels prevent more anomalies like non-repeatable and phantom reads at the cost of concurrency. Databases typically use MVCC so readers see snapshots without blocking writers. For contention I choose between optimistic locking with a version column and pessimistic SELECT FOR UPDATE."
+      },
+      "defaultProvenance": "ai-generated"
+    },
+    {
+      "title": "Caching & Redis",
+      "id": "caching-redis",
+      "category": "Caching",
+      "difficulty": "Hard",
+      "importance": 4,
+      "overview": "Caching stores hot data in fast storage to cut latency and database load. Redis is an in-memory data-structure store commonly used as a distributed cache, with TTLs, eviction policies, persistence and replication.",
+      "flowcharts": [
+        {
+          "id": "caching-redis:flow:flowchart-cache-aside-read",
+          "title": "Cache-aside read",
+          "steps": [
+            "Request for key",
+            "In cache? -> YES: Return cached value | NO: Load from DB",
+            "Write to cache with TTL (+ jitter)",
+            "Return value"
+          ]
+        }
+      ],
+      "mainPoints": [
+        "**Cache-aside** — app reads cache, on miss loads from DB and populates the cache.",
+        "**Write-through / write-behind** — write to cache and DB synchronously / asynchronously.",
+        "**TTL & eviction** — expire entries; evict with LRU/LFU under memory pressure.",
+        "**Cache stampede** — many misses at once hammer the DB; use locking, request coalescing, jittered TTLs.",
+        "**Cache penetration** — requests for non-existent keys; cache nulls or use a Bloom filter.",
+        "**Redis execution** — commands run on a single main thread, so each command is atomic.",
+        "**Persistence** — RDB snapshots and/or AOF log; replication with Sentinel or Cluster for HA."
+      ],
+      "keywords": [
+        "**Cache-aside**: Lazy loading pattern controlled by the application.",
+        "**TTL**: Time-to-live after which a key expires.",
+        "**Cache stampede**: Thundering herd of requests on a just-expired hot key.",
+        "**Bloom filter**: Probabilistic set used to reject keys that definitely don't exist.",
+        "**LRU / LFU**: Least-recently / least-frequently used eviction.",
+        "**AOF**: Append-only file persistence in Redis."
+      ],
+      "questions": [
+        {
+          "id": "caching-redis:q:your-redis-cluster-is-unavailable-what-happens",
+          "type": "production",
+          "prompt": "Your Redis cluster is unavailable. What happens?",
+          "answer": "It depends on how the cache is used. With cache-aside, every request falls through to the database, which may not survive the load — so protect it: short Redis timeouts, a circuit breaker to stop waiting on Redis, a small local in-process cache (e.g. Caffeine) for the hottest keys, rate limiting or load shedding, and alerts. If Redis held sessions, locks or rate-limit counters, those features fail too — decide fail-open vs fail-closed per use case. Afterwards, warm the cache gradually to avoid a stampede.",
+          "keyPoints": [
+            "traffic falls through to the database",
+            "database overload risk",
+            "short timeouts and circuit breaker",
+            "local in-process cache",
+            "rate limiting or load shedding",
+            "sessions and locks also affected",
+            "fail-open vs fail-closed",
+            "gradual cache warm-up"
+          ],
+          "keywords": [
+            "circuit breaker",
+            "timeout",
+            "Caffeine",
+            "load shedding",
+            "stampede",
+            "fail-open"
+          ],
+          "difficulty": "Hard"
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "caching-redis:fc:fix-a-cache-stampede",
+          "front": "Fix a cache stampede?",
+          "back": "Mutex/request coalescing, jittered TTLs, early refresh."
+        },
+        {
+          "id": "caching-redis:fc:fix-cache-penetration",
+          "front": "Fix cache penetration?",
+          "back": "Cache null results briefly or use a Bloom filter."
+        }
+      ],
+      "relatedTopics": [
+        "database-transactions",
+        "system-design-notifications"
+      ],
+      "interviewAnswers": {
+        "s30": "I usually use cache-aside: read from Redis, on a miss load from the database and write back with a TTL, and invalidate on writes. The hard parts are consistency and failure modes: stampedes when a hot key expires, penetration from missing keys, and what happens when Redis is down. I treat the cache as an optimization — the system must degrade gracefully to the database, with timeouts and circuit breakers around Redis."
+      },
+      "defaultProvenance": "ai-generated"
+    },
+    {
+      "title": "System Design: Notification System",
+      "id": "system-design-notifications",
+      "category": "System Design",
+      "difficulty": "Hard",
+      "importance": 5,
+      "interviewCritical": true,
+      "overview": "A notification system delivers messages (push, email, SMS, in-app) to users reliably and at scale, honoring user preferences, rate limits and priorities while isolating flaky third-party providers.",
+      "flowcharts": [
+        {
+          "id": "system-design-notifications:flow:flowchart-notification-pipeline",
+          "title": "Notification pipeline",
+          "steps": [
+            "Client → Notification API",
+            "Validate + idempotency key",
+            "Enqueue (Kafka)",
+            "Dispatcher: preferences, rate limit, template",
+            "Route to channel queue (push / email / SMS)",
+            "Provider call succeeded? -> YES: Record delivered | NO: Retry with backoff",
+            "Retries exhausted → DLQ + alert"
+          ]
+        }
+      ],
+      "mainPoints": [
+        "**Requirements first** — channels, volume, latency, priorities, delivery guarantees.",
+        "**API + queue** — accept requests fast, enqueue, process asynchronously.",
+        "**Per-channel workers** — separate queues so a slow SMS provider doesn't block push.",
+        "**Preferences & templates** — opt-outs, quiet hours, localization.",
+        "**Reliability** — retries with backoff, idempotency keys for dedupe, DLQ.",
+        "**Provider failover** — multiple vendors per channel behind an adapter.",
+        "**Rate limiting** — per user and per provider.",
+        "**Tracking** — delivery status, analytics, audit."
+      ],
+      "questions": [
+        {
+          "id": "system-design-notifications:q:design-a-notification-system",
+          "type": "system-design",
+          "prompt": "Design a notification system.",
+          "answer": "Clarify requirements: channels, scale, latency, priority. Accept requests through an API that enqueues durably; a dispatcher applies preferences, rate limits and templates; per-channel queues and workers isolate providers; retries with backoff, idempotency keys for dedupe, a DLQ, provider failover, and a priority lane for OTPs. Store delivery status for tracking and analytics.",
+          "keyPoints": [
+            "clarify requirements",
+            "async queue between API and delivery",
+            "per-channel queues and workers",
+            "user preferences and templates",
+            "rate limiting",
+            "retries with backoff and idempotency",
+            "dead letter queue",
+            "provider failover",
+            "priority lane for critical messages"
+          ],
+          "keywords": [
+            "Kafka",
+            "idempotency key",
+            "DLQ",
+            "rate limiting",
+            "priority queue",
+            "provider failover",
+            "backoff"
+          ],
+          "difficulty": "Hard"
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "system-design-notifications:fc:why-per-channel-queues",
+          "front": "Why per-channel queues?",
+          "back": "Isolation — a slow provider can't block other channels."
+        }
+      ],
+      "relatedTopics": [
+        "kafka",
+        "caching-redis",
+        "microservices-saga"
+      ],
+      "interviewAnswers": {
+        "s60": "I'd start by clarifying channels, scale and guarantees. The design: a Notification API validates requests, attaches an idempotency key, and writes to a durable queue like Kafka, partitioned by user for ordering. A dispatcher checks user preferences and rate limits, renders templates, and routes to per-channel queues. Channel workers call providers through adapters with timeouts, retries with exponential backoff and circuit breakers, failing over to a secondary vendor; exhausted messages go to a DLQ. Status is stored for tracking, and high-priority messages like OTPs get their own fast lane so marketing blasts can't delay them."
+      },
+      "defaultProvenance": "ai-generated"
+    },
+    {
+      "title": "Observability & Latency Debugging",
+      "id": "observability",
+      "category": "Observability",
+      "difficulty": "Hard",
+      "importance": 4,
+      "interviewCritical": true,
+      "overview": "Observability is the ability to understand a system's internal state from its outputs: metrics, logs and traces. In interviews it shows up as production debugging — how you find the cause of an incident quickly.",
+      "flowcharts": [],
+      "mainPoints": [
+        "**Three pillars** — metrics (what), logs (why), traces (where).",
+        "**Percentiles** — p95/p99 reveal tail latency that averages hide.",
+        "**RED method** — Rate, Errors, Duration for services.",
+        "**USE method** — Utilization, Saturation, Errors for resources.",
+        "**Distributed tracing** — trace/span IDs propagated across services (OpenTelemetry).",
+        "**SLI / SLO** — measurable indicators and their targets drive alerting.",
+        "**Correlation IDs** — tie logs across services to one request."
+      ],
+      "keywords": [
+        "**p99**: Latency below which 99% of requests complete.",
+        "**RED**: Rate, Errors, Duration.",
+        "**USE**: Utilization, Saturation, Errors.",
+        "**Span**: One timed operation within a distributed trace.",
+        "**SLO**: Service-level objective, e.g. 99.9% of requests under 300ms.",
+        "**Burn rate**: How fast the error budget is being consumed."
+      ],
+      "questions": [
+        {
+          "id": "observability:q:tell-me-about-a-production-problem-you-solved",
+          "type": "behavioral",
+          "prompt": "Tell me about a production problem you solved.",
+          "answer": "Use STAR. Situation: the system, scale and what broke. Task: your responsibility. Action: how you investigated — metrics, traces, hypotheses you ruled out — and the fix, including trade-offs. Result: the measurable impact and what you changed to prevent recurrence (alerts, tests, runbooks). Pull a real story from your Project Experience section.",
+          "keyPoints": [
+            "situation with scale and impact",
+            "your specific role",
+            "structured investigation",
+            "root cause",
+            "fix and trade-offs",
+            "measurable result",
+            "prevention afterwards"
+          ],
+          "keywords": [
+            "STAR",
+            "root cause",
+            "metrics",
+            "impact",
+            "postmortem"
+          ],
+          "difficulty": "Medium"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "observability:sc:api-latency-spike",
+          "title": "API latency spike",
+          "category": "Observability",
+          "difficulty": "Hard",
+          "xp": 120,
+          "situation": "Your API suddenly becomes slow in production. p95 latency increased from 200ms → 2 seconds.",
+          "prompt": "What do you investigate?",
+          "thoughtProcess": [
+            "Check metrics — when did it start, which endpoints, all instances or some?",
+            "Check p95/p99 — tail only, or the whole distribution shifted?",
+            "Check DB latency — slow queries, lock waits, connection pool saturation",
+            "Check downstream calls — which dependency got slower?",
+            "Check thread pools — active threads, queue depth, rejections",
+            "Check CPU/memory — saturation, noisy neighbours, throttling",
+            "Check GC — pause times and frequency",
+            "Check Kafka lag — if the API depends on async results",
+            "Check recent deployments / config changes — roll back if correlated",
+            "Check distributed traces — find the span where time is spent"
+          ],
+          "concepts": [
+            "p95",
+            "p99",
+            "distributed tracing",
+            "connection pool",
+            "GC",
+            "thread pool",
+            "rollback"
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "observability:fc:why-percentiles-over-averages",
+          "front": "Why percentiles over averages?",
+          "back": "Averages hide tail latency that users actually feel."
+        }
+      ],
+      "relatedTopics": [
+        "advanced-multithreading",
+        "jvm-gc",
+        "kafka"
+      ],
+      "interviewAnswers": {
+        "s30": "I rely on the three pillars: metrics to see that something is wrong, traces to see where in the call graph time is spent, and logs to see why. I watch RED metrics per service and percentiles rather than averages, alert on SLO burn rates, and propagate trace and correlation IDs with OpenTelemetry so one request can be followed across services."
+      },
+      "defaultProvenance": "ai-generated"
+    }
+  ]
+}
